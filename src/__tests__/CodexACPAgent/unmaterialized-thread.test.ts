@@ -128,6 +128,28 @@ describe("sessions Codex has not materialized on disk", () => {
         expect(response.models?.currentModelId).toBe("model-id[medium]");
     });
 
+    // Close unsubscribes the connection and only thread/resume subscribes it again, so a
+    // session resumed from the live thread would never see its next turn end.
+    it.each(["loadSession", "resumeSession"] as const)(
+        "reports a closed session as missing on %s instead of reopening it without events", async method => {
+            const {fixture, appServer} = createFixture();
+            appServer.threadStart = vi.fn().mockResolvedValue({
+                thread: createLiveThread(), model: "model-id", modelProvider: "openai",
+                reasoningEffort: "medium", serviceTier: null,
+            });
+            appServer.threadUnsubscribe = vi.fn().mockResolvedValue({status: "unsubscribed"});
+            appServer.backgroundTerminalPages = vi.fn(async function* () {});
+            appServer.threadResume = vi.fn().mockRejectedValue(NO_ROLLOUT(threadId));
+            appServer.threadRead = vi.fn().mockResolvedValue({thread: createLiveThread()});
+            const agent = fixture.getCodexAcpAgent();
+            await agent.newSession({cwd: "/test/cwd", mcpServers: []});
+            await agent.closeSession({sessionId: threadId});
+
+            await expect(agent[method]({sessionId: threadId, cwd: "/test/cwd", mcpServers: []}))
+                .rejects.toThrow("no rollout found for thread id");
+        },
+    );
+
     it("loads an unmaterialized thread with empty history instead of paging it", async () => {
         const {fixture, appServer} = createFixture();
         appServer.threadResume = vi.fn().mockRejectedValue(NO_ROLLOUT(threadId));
