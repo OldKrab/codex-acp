@@ -1,6 +1,6 @@
 import type {ACPSessionConnection, UpdateSessionEvent} from "./ACPSessionConnection";
 import {AIR_CONTENT_DELTA_KEY, withAirMeta} from "./AirExtension";
-import {createAgentTextMessageChunk, createMessagePhaseMeta} from "./ContentChunks";
+import {createAgentTextMessageChunk, planPhaseMeta} from "./ContentChunks";
 import {logger} from "./Logger";
 import type {ClientCapabilities} from "./tool-calls/ClientCapabilities";
 
@@ -145,5 +145,5 @@ export class CodexPlanStream {
 }
 
 function planMessageChunk(text: string, itemId: string, airClient: boolean): UpdateSessionEvent {
-    return createAgentTextMessageChunk(text, itemId, createMessagePhaseMeta("final_answer", airClient));
+    return createAgentTextMessageChunk(text, itemId, planPhaseMeta(airClient));
 }
