@@ -678,6 +678,7 @@ describe('Token Usage Events', () => {
                     id: 'child-turn-id',
                     items: [],
                     rootTurnId: null,
+                    clientTurnId: null,
                     itemsView: 'notLoaded',
                     status: 'completed',
                     error: null,

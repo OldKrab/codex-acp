@@ -62,7 +62,7 @@ async function createSession(
     const codexAcpClient = fixture.getCodexAcpClient();
 
     vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
     vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
         sessionId: "session-id",
         currentModelId,
@@ -383,7 +383,7 @@ describe("Session config options", () => {
         const appServer = fixture.getCodexAppServerClient();
         vi.spyOn(appServer, "listSkills").mockResolvedValue({data: []});
         const turn: Turn = {
-            id: "turn-id", rootTurnId: null, items: [], itemsView: "notLoaded", status: "inProgress", error: null,
+            id: "turn-id", rootTurnId: null, clientTurnId: null, items: [], itemsView: "notLoaded", status: "inProgress", error: null,
             startedAt: null, completedAt: null, durationMs: null,
         };
         const turnStart = vi.spyOn(appServer, "turnStart").mockResolvedValue({turn});
@@ -547,7 +547,7 @@ describe("Session config options", () => {
         const {fast} = buildModels();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "session-id",
             currentModelId: "fast-model[medium]",

@@ -59,11 +59,13 @@
             "text": "Answer first",
             "phase": "final_answer",
             "memoryCitation": null,
+            "moderation": null,
             "delivery": null,
             "questions": null
           }
         ],
         "rootTurnId": null,
+        "clientTurnId": null,
         "itemsView": "full",
         "status": "completed",
         "error": null,
@@ -92,11 +94,13 @@
             "text": "Answer second",
             "phase": "final_answer",
             "memoryCitation": null,
+            "moderation": null,
             "delivery": null,
             "questions": null
           }
         ],
         "rootTurnId": null,
+        "clientTurnId": null,
         "itemsView": "full",
         "status": "completed",
         "error": null,
@@ -125,11 +129,13 @@
             "text": "Answer third",
             "phase": "final_answer",
             "memoryCitation": null,
+            "moderation": null,
             "delivery": null,
             "questions": null
           }
         ],
         "rootTurnId": null,
+        "clientTurnId": null,
         "itemsView": "full",
         "status": "completed",
         "error": null,

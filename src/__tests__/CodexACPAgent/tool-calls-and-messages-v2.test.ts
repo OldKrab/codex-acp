@@ -121,6 +121,7 @@ describe('tool calls and messages over ACP v2', () => {
             text: "",
             phase: null,
             memoryCitation: null,
+            moderation: null,
             delivery: null,
             questions: null,
         }));
@@ -141,6 +142,7 @@ describe('tool calls and messages over ACP v2', () => {
             text: "Which environment?\n- Staging\n- Production",
             phase: "final_answer",
             memoryCitation: null,
+            moderation: null,
             delivery: "async",
             questions: [{title: "Which environment?", options: ["Staging", "Production"]}],
         };

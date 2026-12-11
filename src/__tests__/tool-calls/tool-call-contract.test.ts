@@ -38,7 +38,7 @@ const read = {
     commandActions: [{type: "read", command: "cat a.txt", name: "a.txt", path: "/w/a.txt"}],
 } as const;
 const mcp = {
-    type: "mcpToolCall", id: "mcp", server: "docs", tool: "search", status: "completed", arguments: {q: "acp"},
+    type: "mcpToolCall", id: "mcp", server: "docs", environmentId: null, tool: "search", status: "completed", arguments: {q: "acp"},
     appContext: null, readOnlyHint: null, pluginId: null, durationMs: 1,
     result: {content: [{type: "text", text: "hit"}], structuredContent: {hits: 1}, _meta: null}, error: null,
 } as const;

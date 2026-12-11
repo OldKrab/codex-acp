@@ -66,6 +66,7 @@ const reviewReplayTurns: Thread["turns"] = [
     {
         id: T_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "interrupted",
         error: null,
@@ -85,6 +86,7 @@ const reviewReplayTurns: Thread["turns"] = [
     {
         id: P_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "completed",
         error: null,
@@ -100,6 +102,7 @@ const reviewReplayTurns: Thread["turns"] = [
                 text: "Review complete.",
                 phase: null,
                 memoryCitation: null,
+                moderation: null,
                 delivery: null,
                 questions: null,
             },
@@ -108,6 +111,7 @@ const reviewReplayTurns: Thread["turns"] = [
     {
         id: T2_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "completed",
         error: null,
@@ -127,6 +131,7 @@ const reviewReplayTurns: Thread["turns"] = [
                 text: "OK",
                 phase: null,
                 memoryCitation: null,
+                moderation: null,
                 delivery: null,
                 questions: null,
             },
@@ -135,6 +140,7 @@ const reviewReplayTurns: Thread["turns"] = [
     {
         id: P2_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "completed",
         error: null,
@@ -150,6 +156,7 @@ const reviewReplayTurns: Thread["turns"] = [
                 text: "Second review complete.",
                 phase: null,
                 memoryCitation: null,
+                moderation: null,
                 delivery: null,
                 questions: null,
             },
@@ -225,7 +232,7 @@ async function connectV2Client(options?: {
     const codexAcpClient = new CodexAcpClient(new CodexAppServerClient(mocks.mockCodexConnection as any));
     vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
     vi.spyOn(codexAcpClient, "getAgentConfiguredModelProvider").mockResolvedValue("openai");
-    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
     vi.spyOn(codexAcpClient, "awaitMcpServerStartup").mockResolvedValue({ready: [], failed: [], cancelled: []});
     const router = createAcpAgentRouter((connection) => new CodexAcpServer(connection, codexAcpClient));
     const clientToAgent = new TransformStream<Uint8Array, Uint8Array>();
@@ -334,7 +341,7 @@ describe('ACP v2 resume replay: review-mode ids, reviewer-prompt hiding, primers
             itemsView: "full",
             items: [
                 {...commandExecutionItem("command", "completed"), aggregatedOutput: "Recorded output"},
-                {type: "mcpToolCall", id: "mcp", server: "docs", tool: "lookup", status: "completed",
+                {type: "mcpToolCall", id: "mcp", server: "docs", environmentId: null, tool: "lookup", status: "completed",
                     arguments: {}, appContext: null, mcpAppUi: null, pluginId: null, readOnlyHint: null,
                     result: null, error: null, durationMs: null},
                 {type: "contextCompaction", id: "compaction"},
@@ -389,7 +396,7 @@ describe('ACP v2 resume replay: review-mode ids, reviewer-prompt hiding, primers
         const codexAcpClient = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -489,6 +496,7 @@ describe('resume replay of Codex file citations', () => {
     const citationTurns: Thread["turns"] = [{
         id: T2_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "completed",
         error: null,
@@ -501,6 +509,7 @@ describe('resume replay of Codex file citations', () => {
             text: 'The limit is 12.\n\n:codex-file-citation{path="policy.txt" purpose="source"}',
             phase: null,
             memoryCitation: null,
+            moderation: null,
             delivery: null,
             questions: null,
         }],
@@ -533,7 +542,7 @@ describe('resume replay of Codex file citations', () => {
         const codexAcpClient = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -564,6 +573,7 @@ describe('resume replay of async question answers', () => {
     const answerTurns: Thread["turns"] = [{
         id: T2_ID,
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "full",
         status: "completed",
         error: null,
@@ -603,7 +613,7 @@ describe('resume replay of async question answers', () => {
         const codexAcpClient = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        codexAcpClient.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});

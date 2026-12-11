@@ -729,6 +729,11 @@ export class CodexEventHandler {
             case "thread/attachment/updated":
                 // Persisted attachment metadata has no ACP session update counterpart.
                 return null;
+            case "thread/sample/textDelta":
+            case "thread/search/partial":
+            case "thread/section/changed":
+                // Thread sampling, search results and section changes have no ACP session update counterpart.
+                return null;
             case "account/gatewayOAuth/changed":
                 // Gateway login state is account-scoped and has no ACP session update counterpart.
                 return null;

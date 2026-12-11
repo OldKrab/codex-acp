@@ -20,6 +20,7 @@ const questionItem: ThreadItem = {
     text: "Which environment?\n- Staging\n- Production\n\nAnything else?",
     phase: "final_answer",
     memoryCitation: null,
+    moderation: null,
     delivery: "async",
     questions: [
         {title: "Which environment?", options: ["Staging", "Production"]},

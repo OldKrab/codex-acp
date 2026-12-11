@@ -74,6 +74,7 @@ async function connectV2Client(options: {loginSucceeds?: boolean} = {}) {
             case "account/read":
                 return {
                     account: loggedIn ? {type: "apiKey"} : null,
+                    userId: null,
                     requiresOpenaiAuth: true,
                 };
             case "account/login/start":

@@ -21,7 +21,7 @@ function connectRaw() {
     mocks.mockCodexConnection.sendRequest.mockImplementation(async (method: string) => {
         switch (method) {
             case "account/read":
-                return {account: {type: "apiKey"}, requiresOpenaiAuth: true};
+                return {account: {type: "apiKey"}, userId: null, requiresOpenaiAuth: true};
             case "thread/list":
                 return {data: [], nextCursor: null};
             case "account/logout":

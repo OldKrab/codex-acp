@@ -26,7 +26,7 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -59,7 +59,7 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -116,7 +116,7 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -151,6 +151,7 @@ describe("CodexACPAgent - loadSession", () => {
             turns: [{
                 id: `turn-${id}`,
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "full",
                 status: "completed",
                 error: null,
@@ -229,6 +230,7 @@ describe("CodexACPAgent - loadSession", () => {
                 text: "Persisted first-generation output",
                 phase: null,
                 memoryCitation: null,
+                moderation: null,
                 delivery: null,
                 questions: null,
             },
@@ -237,6 +239,7 @@ describe("CodexACPAgent - loadSession", () => {
         child.turns.push({
             id: "turn-child-history-2",
             rootTurnId: firstChildTurn.rootTurnId,
+            clientTurnId: firstChildTurn.clientTurnId,
             itemsView: firstChildTurn.itemsView,
             status: firstChildTurn.status,
             error: firstChildTurn.error,
@@ -249,6 +252,7 @@ describe("CodexACPAgent - loadSession", () => {
                 text: "Persisted second-generation output",
                 phase: null,
                 memoryCitation: null,
+                moderation: null,
                 delivery: null,
                 questions: null,
             }],
@@ -314,13 +318,14 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
         const turn = (id: string, items: Thread["turns"][number]["items"]): Thread["turns"][number] => ({
             id,
             rootTurnId: null,
+            clientTurnId: null,
             itemsView: "full",
             status: "completed",
             error: null,
@@ -374,6 +379,7 @@ describe("CodexACPAgent - loadSession", () => {
             text: id,
             phase: null,
             memoryCitation: null,
+            moderation: null,
             delivery: null,
             questions: null,
         });
@@ -461,13 +467,14 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
         const turn = (id: string, items: Thread["turns"][number]["items"]): Thread["turns"][number] => ({
             id,
             rootTurnId: null,
+            clientTurnId: null,
             itemsView: "full",
             status: "completed",
             error: null,
@@ -594,6 +601,7 @@ describe("CodexACPAgent - loadSession", () => {
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
         codexAcpClient.getAccount = vi.fn().mockResolvedValue({
             account: null,
+            userId: null,
             requiresOpenaiAuth: false,
         });
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({ data: [] });
@@ -659,6 +667,7 @@ describe("CodexACPAgent - loadSession", () => {
                 {
                     id: "turn-1",
                     rootTurnId: null,
+                    clientTurnId: null,
                     itemsView: "full",
                     status: "completed",
                     error: null,
@@ -682,6 +691,7 @@ describe("CodexACPAgent - loadSession", () => {
                             text: "Hello!",
                             phase: null,
                             memoryCitation: null,
+                            moderation: null,
                             delivery: null,
                             questions: null,
                         },
@@ -722,6 +732,7 @@ describe("CodexACPAgent - loadSession", () => {
                             type: "mcpToolCall",
                             id: "item-mcp-1",
                             server: "github",
+                            environmentId: null,
                             tool: "search",
                             status: "completed",
                             arguments: {},
@@ -830,7 +841,7 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -844,7 +855,7 @@ describe("CodexACPAgent - loadSession", () => {
             sandbox: {type: "dangerFullAccess"},
             reasoningEffort: model.defaultReasoningEffort,
         });
-        const message = (id: string) => ({turnId: "turn-1", item: {type: "agentMessage", id, text: id, phase: null, memoryCitation: null, delivery: null, questions: null}});
+        const message = (id: string) => ({turnId: "turn-1", item: {type: "agentMessage", id, text: id, phase: null, memoryCitation: null, moderation: null, delivery: null, questions: null}});
         appServer.threadItemsList = vi.fn()
             .mockResolvedValueOnce({data: [message("last")], nextCursor: null, backwardsCursor: null})
             .mockResolvedValueOnce({data: [message("first")], nextCursor: "page-2", backwardsCursor: null})
@@ -865,7 +876,7 @@ describe("CodexACPAgent - loadSession", () => {
         const client = fixture.getCodexAcpClient();
         const appServer = fixture.getCodexAppServerClient();
         client.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
-        client.getAccount = vi.fn().mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        client.getAccount = vi.fn().mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         client.listSkills = vi.fn().mockResolvedValue({data: []});
         const model = createTestModel();
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
@@ -879,7 +890,7 @@ describe("CodexACPAgent - loadSession", () => {
             sandbox: {type: "dangerFullAccess"},
             reasoningEffort: model.defaultReasoningEffort,
         });
-        const message = (id: string) => ({turnId: "turn-1", item: {type: "agentMessage", id, text: id, phase: null, memoryCitation: null, delivery: null, questions: null}});
+        const message = (id: string) => ({turnId: "turn-1", item: {type: "agentMessage", id, text: id, phase: null, memoryCitation: null, moderation: null, delivery: null, questions: null}});
         let closed: Promise<unknown> = Promise.resolve();
         appServer.threadItemsList = vi.fn()
             .mockResolvedValueOnce({data: [message("last")], nextCursor: null, backwardsCursor: null})
@@ -919,6 +930,7 @@ describe("CodexACPAgent - loadSession", () => {
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
         codexAcpClient.getAccount = vi.fn().mockResolvedValue({
             account: null,
+            userId: null,
             requiresOpenaiAuth: false,
         });
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({ data: [] });
@@ -1011,6 +1023,7 @@ describe("CodexACPAgent - loadSession", () => {
         codexAcpClient.readAuthRequirement = vi.fn().mockResolvedValue({required: false, account: null});
         codexAcpClient.getAccount = vi.fn().mockResolvedValue({
             account: null,
+            userId: null,
             requiresOpenaiAuth: false,
         });
         codexAcpClient.listSkills = vi.fn().mockResolvedValue({ data: [] });
