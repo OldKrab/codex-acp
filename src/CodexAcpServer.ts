@@ -63,6 +63,7 @@ import {
     postInsertionFailureText,
     toV1PromptRequest,
     assertPromptContentSupported,
+    assertPromptModalitiesSupported,
     toV2Failure,
     toV2IdleState,
     type UserMessageInsertion,
@@ -101,7 +102,9 @@ import {
     formatModelDisplayName,
     MODEL_CONFIG_ID,
     REASONING_EFFORT_CONFIG_ID,
+    UNLISTED_MODEL_INPUT_MODALITIES,
 } from "./ModelConfigOption";
+import {clientSupportsModelInputModalities} from "./OpenAideExtension";
 import type {TokenCount} from "./TokenCount";
 import {PromptTokenUsage, toPromptUsage, ZERO_TOKEN_COUNT} from "./TokenCount";
 import {CodexCommands} from "./CodexCommands";
@@ -847,6 +850,9 @@ export class CodexAcpServer {
                 providers: {},
                 loadSession: true,
                 promptCapabilities: {
+                    // Audio reaches only a model whose Codex `inputModalities` list it; a prompt
+                    // with audio for any other model is refused per model at prompt time.
+                    audio: true,
                     embeddedContext: true,
                     image: true
                 },
@@ -903,6 +909,8 @@ export class CodexAcpServer {
                 providers: {},
                 session: {
                     prompt: {
+                        // Per model, like v1: see `assertPromptModalitiesSupported`.
+                        audio: {},
                         embeddedContext: {},
                         image: {},
                     },
@@ -1394,7 +1402,7 @@ export class CodexAcpServer {
             currentModelId: currentModelId,
             availableModels: models,
             supportedReasoningEfforts: currentModel?.supportedReasoningEfforts ?? [],
-            supportedInputModalities: currentModel?.inputModalities ?? ["text", "image"],
+            supportedInputModalities: currentModel?.inputModalities ?? [...UNLISTED_MODEL_INPUT_MODALITIES],
             agentMode: initialAgentMode,
             availableAgentModes,
             collaborationMode: sessionMetadata.collaborationMode,
@@ -2972,7 +2980,7 @@ export class CodexAcpServer {
             sessionState.currentModelId = client.createModelId(resumed.models, model, effort as ReasoningEffort).toString();
             const currentModel = this.findCurrentModel(resumed.models, sessionState.currentModelId);
             sessionState.supportedReasoningEfforts = currentModel?.supportedReasoningEfforts ?? [];
-            sessionState.supportedInputModalities = currentModel?.inputModalities ?? ["text", "image"];
+            sessionState.supportedInputModalities = currentModel?.inputModalities ?? [...UNLISTED_MODEL_INPUT_MODALITIES];
             sessionState.currentModelSupportsFast = modelSupportsFast(currentModel);
         });
     }
@@ -3100,7 +3108,7 @@ export class CodexAcpServer {
             prompt: params.prompt,
         });
         const sessionState = this.getSessionState(params.sessionId);
-        this.assertSteerInputSupported(params, sessionState);
+        assertPromptModalitiesSupported(params.prompt, sessionState.supportedInputModalities);
 
         // Minted fresh for every steer (both protocol versions), passed to Codex as
         // `TurnSteerParams.clientUserMessageId`/`TurnStartParams.clientUserMessageId`. It is a
@@ -3119,17 +3127,6 @@ export class CodexAcpServer {
             return {outcome: "promptRequired", reason: "noRunningTurn"};
         }
         return await this.startNewTurnFromSteering(params, clientUserMessageId);
-    }
-
-    /**
-     * Rejects a steering prompt whose content the active model cannot accept
-     * (currently: image blocks on a text-only model).
-     */
-    private assertSteerInputSupported(params: SessionSteerRequest, sessionState: SessionState): void {
-        const hasImage = params.prompt.some(block => block.type === "image");
-        if (hasImage && !sessionState.supportedInputModalities.includes("image")) {
-            throw RequestError.invalidRequest("The current model does not support image input");
-        }
     }
 
     /**
@@ -3341,7 +3338,10 @@ export class CodexAcpServer {
         ];
         // A gateway that lists none of the Codex models leaves no model to offer, so there is no model option at all.
         if (sessionState.availableModels.length > 0) {
-            configOptions.push(createModelConfigOption(sessionState.availableModels, currentModelId.model, recommendedModelId));
+            configOptions.push(createModelConfigOption(sessionState.availableModels, currentModelId.model, {
+                recommendedModelId,
+                describeInputModalities: clientSupportsModelInputModalities(this.clientCapabilities),
+            }));
         }
         if (sessionState.supportedReasoningEfforts.length > 0) {
             configOptions.push(
@@ -3628,7 +3628,7 @@ export class CodexAcpServer {
             currentModelId: currentModelId,
             availableModels: models,
             supportedReasoningEfforts: currentModel?.supportedReasoningEfforts ?? [],
-            supportedInputModalities: currentModel?.inputModalities ?? ["text", "image"],
+            supportedInputModalities: currentModel?.inputModalities ?? [...UNLISTED_MODEL_INPUT_MODALITIES],
             agentMode: initialAgentMode,
             availableAgentModes,
             collaborationMode: sessionMetadata.collaborationMode,
@@ -4296,8 +4296,22 @@ export class CodexAcpServer {
             }
             case "skill":
                 return [{ type: "text", text: `skill:${input.name} (${input.path})` }];
-            case "audio":
-                return [{type: "text", text: this.formatUriAsLink("audio", input.url)}];
+            case "audio": {
+                // Inline audio, which is how an ACP audio prompt reaches Codex, goes back as the
+                // same ACP audio block. As a link it would put the whole recording into the Chat
+                // as base64 text.
+                const inline = "url" in input ? parseBase64DataUrl(input.url) : null;
+                if (inline !== null) {
+                    return [{type: "audio", data: inline.data, mimeType: inline.mimeType}];
+                }
+                // Like an image, audio can be an uploaded file id instead of a URL.
+                return [{
+                    type: "text",
+                    text: "url" in input
+                        ? this.formatUriAsLink("audio", input.url)
+                        : `audio:${input.fileId}`,
+                }];
+            }
         }
     }
 
@@ -5250,9 +5264,7 @@ export class CodexAcpServer {
                 });
             }
 
-            if (!sessionState.supportedInputModalities.includes("image") && params.prompt.some(b => b.type === "image")) {
-                throw RequestError.invalidRequest("The current model does not support image input");
-            }
+            assertPromptModalitiesSupported(params.prompt, sessionState.supportedInputModalities);
             const agentMode = sessionState.agentMode;
             const serviceTier = resolveFastServiceTier(
                 sessionState.fastModeEnabled,
@@ -5950,4 +5962,11 @@ async function* withCommandIds(
         }
         yield items;
     }
+}
+
+/** The media type and base64 payload of a `data:<type>;base64,<data>` URL, or null for any other URL. */
+function parseBase64DataUrl(url: string): {mimeType: string, data: string} | null {
+    const match = /^data:([^;,]+);base64,/.exec(url);
+    if (match === null) return null;
+    return {mimeType: match[1]!, data: url.slice(match[0].length)};
 }

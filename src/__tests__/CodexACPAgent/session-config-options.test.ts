@@ -62,7 +62,7 @@ async function createSession(
     const codexAcpClient = fixture.getCodexAcpClient();
 
     vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
     vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
         sessionId: "session-id",
         currentModelId,
@@ -187,6 +187,21 @@ describe("Session config options", () => {
         });
 
         expect(codexAcpAgent.getSessionState("session-id").currentModelId).toBe("custom-model[high]");
+    });
+
+    it("tells an OpenAIDE client which models hear audio", async () => {
+        const {fast, slow} = buildModels();
+        fast.inputModalities = ["text", "image", "audio"];
+        const {response} = await createSession("slow-model[medium]", [fast, slow], {
+            clientCapabilities: {_meta: {openaide: {modelInputModalities: true}}},
+        });
+
+        expect(response.configOptions?.find(option => option.id === MODEL_CONFIG_ID)).toMatchObject({
+            options: [
+                {value: "fast-model", _meta: {openaide: {inputModalities: ["text", "image", "audio"]}}},
+                {value: "slow-model", _meta: {openaide: {inputModalities: ["text", "image"]}}},
+            ],
+        });
     });
 
     it("advertises the default model and its effort as recommended values after negotiation", async () => {
@@ -383,7 +398,7 @@ describe("Session config options", () => {
         const appServer = fixture.getCodexAppServerClient();
         vi.spyOn(appServer, "listSkills").mockResolvedValue({data: []});
         const turn: Turn = {
-            id: "turn-id", rootTurnId: null, items: [], itemsView: "notLoaded", status: "inProgress", error: null,
+            id: "turn-id", rootTurnId: null, clientTurnId: null, items: [], itemsView: "notLoaded", status: "inProgress", error: null,
             startedAt: null, completedAt: null, durationMs: null,
         };
         const turnStart = vi.spyOn(appServer, "turnStart").mockResolvedValue({turn});
@@ -547,7 +562,7 @@ describe("Session config options", () => {
         const {fast} = buildModels();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "session-id",
             currentModelId: "fast-model[medium]",

@@ -1106,6 +1106,7 @@ function createTurn(
         id,
         items: [],
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "notLoaded" as const,
         status,
         error,

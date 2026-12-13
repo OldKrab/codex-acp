@@ -84,7 +84,7 @@ async function startPrompt(): Promise<{
     const appServer = fixture.getCodexAppServerClient();
 
     vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+    vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
     vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
         sessionId,
         currentModelId: "model-id[medium]",
@@ -99,6 +99,7 @@ async function startPrompt(): Promise<{
         id: turnId,
         items: [],
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "notLoaded" as const,
         status: "inProgress" as const,
         error: null,

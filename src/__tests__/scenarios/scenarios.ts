@@ -74,6 +74,7 @@ function mcpCall(overrides: Record<string, unknown>): Record<string, unknown> {
         type: "mcpToolCall",
         id: "mcp-1",
         server: "docs",
+        environmentId: null,
         tool: "search",
         status: "inProgress",
         arguments: {query: "acp"},
@@ -555,13 +556,13 @@ export const SCENARIOS: Scenario[] = [
             notify("item/reasoning/textDelta", {itemId: "rs-1", delta: "raw reasoning", contentIndex: 0}),
             completed({type: "reasoning", id: "rs-1", summary: ["Thinking about it"], content: ["raw reasoning"]}),
             started({
-                type: "agentMessage", id: "msg-1", text: "", phase: "final_answer", memoryCitation: null,
+                type: "agentMessage", id: "msg-1", text: "", phase: "final_answer", memoryCitation: null, moderation: null,
                 delivery: null, questions: null,
             }),
             notify("item/agentMessage/delta", {itemId: "msg-1", delta: "Hello "}),
             notify("item/agentMessage/delta", {itemId: "msg-1", delta: "world"}),
             completed({
-                type: "agentMessage", id: "msg-1", text: "Hello world", phase: "final_answer", memoryCitation: null,
+                type: "agentMessage", id: "msg-1", text: "Hello world", phase: "final_answer", memoryCitation: null, moderation: null,
                 delivery: null, questions: null,
             }),
         ],
@@ -681,7 +682,7 @@ export const SCENARIOS: Scenario[] = [
             {type: "plan", id: "h-plan", text: "# Plan\n\n1. Ship."},
             {type: "reasoning", id: "h-rs", summary: ["Thought about it"], content: []},
             {
-                type: "agentMessage", id: "h-msg", text: "Done.", phase: null, memoryCitation: null,
+                type: "agentMessage", id: "h-msg", text: "Done.", phase: null, memoryCitation: null, moderation: null,
                 delivery: null, questions: null,
             },
         ],

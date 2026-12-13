@@ -22,8 +22,9 @@ distinguish support for a specific optional behavior, so clients check the adapt
 }
 ```
 
-- `prompt` uses the same content blocks as `session/prompt`. Image blocks are rejected with
-  `invalidRequest` when the active model has no image input support.
+- `prompt` uses the same content blocks as `session/prompt`. Image and audio blocks are rejected
+  with `invalidRequest` when the active model's Codex `inputModalities` do not list `image` or
+  `audio`.
 - `_meta` is optional and may be `null`.
 - An `idleBehavior` value other than `"promptRequired"` is rejected with `invalidParams`.
 - Steers for one session are serialized in arrival order; steers for different sessions run

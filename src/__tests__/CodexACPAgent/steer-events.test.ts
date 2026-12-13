@@ -11,6 +11,7 @@ function createTurn(id: string, status: "inProgress" | "completed" | "interrupte
         id,
         items: [],
         rootTurnId: null,
+        clientTurnId: null,
         itemsView: "notLoaded" as const,
         status,
         error: null,
@@ -307,5 +308,41 @@ describe('_session/steering', () => {
         expect(error).toBeInstanceOf(RequestError);
         expect((error as RequestError).data).toContain("does not support image input");
         expect(turnSteerSpy).not.toHaveBeenCalled();
+    });
+
+    it('rejects audio input when the model does not support it', async () => {
+        const {mockFixture} = startActiveTurn({supportedInputModalities: ["text", "image"]});
+        const turnSteerSpy = vi.spyOn(mockFixture.getCodexAppServerClient(), "turnSteer");
+
+        const error = await mockFixture.getCodexAcpAgent().extMethod(SESSION_STEERING_METHOD, {
+            sessionId: "session-id",
+            prompt: [{type: "audio", mimeType: "audio/webm", data: "AA=="}],
+        }).catch((err: unknown) => err);
+
+        expect(error).toBeInstanceOf(RequestError);
+        expect((error as RequestError).data).toContain("does not support audio input");
+        expect(turnSteerSpy).not.toHaveBeenCalled();
+    });
+
+    it('steers audio into the active turn as a data URL when the model takes audio', async () => {
+        const {mockFixture, sessionState} = startActiveTurn({supportedInputModalities: ["text", "image", "audio"]});
+        const turnSteerSpy = vi.spyOn(mockFixture.getCodexAppServerClient(), "turnSteer")
+            .mockResolvedValue({turnId: "turn-id"});
+        mockFixture.getCodexAcpAgent().prompt({
+            sessionId: "session-id",
+            prompt: [{type: "text", text: "long running prompt"}],
+        }).catch(() => {});
+        await vi.waitFor(() => {
+            expect(sessionState.currentTurnId).toBe("turn-id");
+        });
+
+        await expect(mockFixture.getCodexAcpAgent().extMethod(SESSION_STEERING_METHOD, {
+            sessionId: "session-id",
+            prompt: [{type: "audio", mimeType: "audio/webm", data: "AA=="}],
+        })).resolves.toEqual({outcome: "injected"});
+
+        expect(turnSteerSpy).toHaveBeenCalledWith(expect.objectContaining({
+            input: [{type: "audio", url: "data:audio/webm;base64,AA=="}],
+        }));
     });
 });

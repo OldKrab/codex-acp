@@ -93,6 +93,7 @@ describe('subagent and async task updates on ACP v2', () => {
                     id,
                     items: [],
                     rootTurnId: null,
+                    clientTurnId: null,
                     itemsView: "notLoaded",
                     status,
                     error: null,

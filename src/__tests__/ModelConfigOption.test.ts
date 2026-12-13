@@ -41,4 +41,25 @@ describe("createModelConfigOption", () => {
             ],
         });
     });
+
+    it("lists each model's input modalities when the client reads them", () => {
+        const models = [
+            createTestModel({id: "gpt-6.3-astra", inputModalities: ["text", "image", "audio"]}),
+            createTestModel({id: "gpt-5.5", inputModalities: ["text", "image"]}),
+        ];
+
+        const option = createModelConfigOption(models, "custom-model", {describeInputModalities: true});
+
+        expect(option.type === "select" && option.options).toEqual([
+            expect.objectContaining({value: "custom-model", _meta: {openaide: {inputModalities: ["text", "image"]}}}),
+            expect.objectContaining({value: "gpt-6.3-astra", _meta: {openaide: {inputModalities: ["text", "image", "audio"]}}}),
+            expect.objectContaining({value: "gpt-5.5", _meta: {openaide: {inputModalities: ["text", "image"]}}}),
+        ]);
+    });
+
+    it("adds no model metadata for a client that did not ask", () => {
+        const option = createModelConfigOption([createTestModel({inputModalities: ["text", "audio"]})], "model-id");
+
+        expect(option.type === "select" && option.options.every(value => !("_meta" in value))).toBe(true);
+    });
 });

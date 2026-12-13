@@ -1684,12 +1684,12 @@ export type SessionConfig = {
 }
 
 function buildPromptItems(prompt: acp.ContentBlock[]): UserInput[] {
-    return prompt.map((block): UserInput | null => {
+    return prompt.map((block): UserInput => {
         switch (block.type) {
             case "text":
                 return {type: "text", text: block.text, text_elements: []};
             case "image": {
-                const url = isSupportedImageUrl(block.uri) ? block.uri : imageDataUrl(block);
+                const url = isSupportedImageUrl(block.uri) ? block.uri : mediaDataUrl(block);
                 return {type: "image", url};
             }
             case "resource_link":
@@ -1710,12 +1710,14 @@ function buildPromptItems(prompt: acp.ContentBlock[]): UserInput[] {
                 return {type: "text", text: `${link}\n${context}`, text_elements: []};
             }
             case "audio":
-                return null;
+                // ACP audio has no URI, only inline bytes. Codex accepts audio as a data URL,
+                // and the per-model modality check has already run.
+                return {type: "audio", url: mediaDataUrl(block)};
         }
-    }).filter((block): block is UserInput => block !== null);
+    });
 }
 
-function imageDataUrl(block: acp.ContentBlock & { type: "image" }): string {
+function mediaDataUrl(block: acp.ContentBlock & { type: "image" | "audio" }): string {
     return `data:${block.mimeType};base64,${block.data}`;
 }
 

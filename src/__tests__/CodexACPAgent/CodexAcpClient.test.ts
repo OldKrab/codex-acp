@@ -207,6 +207,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAppServerClient = chatGptFixture.getCodexAppServerClient();
         const accountReadSpy = vi.spyOn(codexAppServerClient, "accountRead").mockResolvedValue({
             account: { type: "chatgpt", email: "test@example.com", planType: "pro", workspaceName: null },
+            userId: null,
             requiresOpenaiAuth: false,
         });
         const accountLoginSpy = vi.spyOn(codexAppServerClient, "accountLogin");
@@ -223,6 +224,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAppServerClient = deviceFixture.getCodexAppServerClient();
         vi.spyOn(codexAppServerClient, "accountRead").mockResolvedValue({
             account: null,
+            userId: null,
             requiresOpenaiAuth: true,
         });
         vi.spyOn(codexAppServerClient, "accountLogin").mockResolvedValue({
@@ -619,7 +621,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAppServerClient = mockFixture.getCodexAppServerClient();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAppServerClient, "listSkills").mockResolvedValue({data: []});
         const configReadSpy = vi.spyOn(codexAppServerClient, "configRead").mockResolvedValue({config} as any);
         const listPermissionProfilesSpy = vi.spyOn(codexAppServerClient, "listPermissionProfiles")
@@ -886,7 +888,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAppServerClient = mockFixture.getCodexAppServerClient();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAppServerClient, "skillsExtraRootsSet").mockResolvedValue(undefined);
         vi.spyOn(codexAppServerClient, "listSkills").mockResolvedValue({data: []});
         // Codex sends no thread/settings/updated on a resume. Only the response holds the mode.
@@ -989,6 +991,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
         const getAccountSpy = vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({
             account: null,
+            userId: null,
             requiresOpenaiAuth: true,
         });
         vi.spyOn(codexAppServerClient, "skillsExtraRootsSet").mockResolvedValue(undefined);
@@ -1177,6 +1180,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
             hasMore: false,
         } as any);
         vi.spyOn(codexAppServerClient, "accountRead").mockResolvedValue({
+            userId: null,
             requiresOpenaiAuth: false,
             account: null,
         } as any);
@@ -1244,7 +1248,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const mcpStartup = deferred<McpStartupResult>();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "resumeSession").mockResolvedValue({
             sessionId: "resume-id",
@@ -1286,7 +1290,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAcpClient = mockFixture.getCodexAcpClient();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "new-id",
@@ -1318,7 +1322,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAcpClient = mockFixture.getCodexAcpClient();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "new-id",
@@ -1351,7 +1355,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const mcpStartup = deferred<McpStartupResult>();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "new-id",
@@ -1379,7 +1383,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const mcpStartup = deferred<McpStartupResult>();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "new-id",
@@ -1405,7 +1409,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const codexAcpClient = mockFixture.getCodexAcpClient();
 
         vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+        vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
         vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
             sessionId: "new-id",
@@ -1437,7 +1441,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
             const mcpStartup = deferred<McpStartupResult>();
 
             vi.spyOn(codexAcpClient, "readAuthRequirement").mockResolvedValue({required: false, account: null});
-            vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, requiresOpenaiAuth: false});
+            vi.spyOn(codexAcpClient, "getAccount").mockResolvedValue({account: null, userId: null, requiresOpenaiAuth: false});
             vi.spyOn(codexAcpClient, "listSkills").mockResolvedValue({data: []});
             vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
                 sessionId: "new-id",
@@ -1600,6 +1604,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
             id,
             items: [],
             rootTurnId: null,
+            clientTurnId: null,
             itemsView: "notLoaded" as const,
             status,
             error: null,
@@ -1988,6 +1993,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                 id: "turn-id",
                 items: [],
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "notLoaded",
                 status: "completed",
                 error: null,
@@ -3955,18 +3961,22 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const getAccountSpy = vi.spyOn(codexAcpClient, "getAccount")
             .mockResolvedValueOnce({
                 account: { type: "apiKey" },
+                userId: null,
                 requiresOpenaiAuth: false,
             })
             .mockResolvedValueOnce({
                 account: { type: "apiKey" },
+                userId: null,
                 requiresOpenaiAuth: false,
             })
             .mockResolvedValueOnce({
                 account: null,
+                userId: null,
                 requiresOpenaiAuth: true,
             })
             .mockResolvedValueOnce({
                 account: { type: "apiKey" },
+                userId: null,
                 requiresOpenaiAuth: false,
             });
         vi.spyOn(codexAcpClient, "newSession")
@@ -4034,6 +4044,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const getAccountSpy = vi.spyOn(codexAcpClient, "getAccount")
             .mockResolvedValue({
                 account: { type: "apiKey" },
+                userId: null,
                 requiresOpenaiAuth: false,
             });
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
@@ -4087,6 +4098,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
         const getAccountSpy = vi.spyOn(codexAcpClient, "getAccount")
             .mockResolvedValue({
                 account: null,
+                userId: null,
                 requiresOpenaiAuth: true,
             });
         vi.spyOn(codexAcpClient, "newSession").mockResolvedValue({
@@ -4294,6 +4306,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                 id: "turn-id",
                 items: [],
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "notLoaded",
                 status: "inProgress",
                 error: null,
@@ -4308,6 +4321,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                 id: "turn-id",
                 items: [],
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "notLoaded",
                 status: "completed",
                 error: null,
@@ -4330,6 +4344,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                 id: turnId,
                 items: [],
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "notLoaded",
                 status: "inProgress",
                 error: null,
@@ -4347,6 +4362,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                 id: "review-turn-id",
                 items: [],
                 rootTurnId: null,
+                clientTurnId: null,
                 itemsView: "notLoaded",
                 status,
                 error: null,
@@ -4559,6 +4575,7 @@ describe('ACP server test', { timeout: 40_000 }, () => {
                     limit: "25000",
                     used: "8000",
                     remainingPercent: 72,
+                    unit: "credit",
                     resetsAt: Date.UTC(2026, 8, 30, 12) / 1000,
                 },
                 spendControlReached: null,
