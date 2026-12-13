@@ -189,6 +189,21 @@ describe("Session config options", () => {
         expect(codexAcpAgent.getSessionState("session-id").currentModelId).toBe("custom-model[high]");
     });
 
+    it("tells an OpenAIDE client which models hear audio", async () => {
+        const {fast, slow} = buildModels();
+        fast.inputModalities = ["text", "image", "audio"];
+        const {response} = await createSession("slow-model[medium]", [fast, slow], {
+            clientCapabilities: {_meta: {openaide: {modelInputModalities: true}}},
+        });
+
+        expect(response.configOptions?.find(option => option.id === MODEL_CONFIG_ID)).toMatchObject({
+            options: [
+                {value: "fast-model", _meta: {openaide: {inputModalities: ["text", "image", "audio"]}}},
+                {value: "slow-model", _meta: {openaide: {inputModalities: ["text", "image"]}}},
+            ],
+        });
+    });
+
     it("advertises the default model and its effort as recommended values after negotiation", async () => {
         const {fast, slow} = buildModels();
         const {response} = await createSession("slow-model[medium]", [fast, slow], {

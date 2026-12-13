@@ -1,6 +1,6 @@
 import * as acp from "@agentclientprotocol/sdk/unstable";
 import type * as acpV2 from "@agentclientprotocol/sdk/experimental/v2/unstable";
-import type {ServerNotification} from "./app-server";
+import type {InputModality, ServerNotification} from "./app-server";
 import {CODEX_PROCESS_EXITED_ERROR_CODE} from "./app-server-recovery/AppServerExit";
 import {readableServiceErrorMessage} from "./ServiceErrorMessage";
 import {ResponseError} from "vscode-jsonrpc";
@@ -53,12 +53,34 @@ export function isInsertedUserMessage(
         && event.params.item.clientId === clientUserMessageId;
 }
 
-const SUPPORTED_PROMPT_CONTENT_TYPES = new Set(["text", "image", "resource_link", "resource"]);
+const SUPPORTED_PROMPT_CONTENT_TYPES = new Set(["text", "image", "audio", "resource_link", "resource"]);
 
 export function assertPromptContentSupported(params: {prompt: Array<{type: string}>}): void {
     for (const block of params.prompt) {
         if (!SUPPORTED_PROMPT_CONTENT_TYPES.has(block.type)) {
             throw acp.RequestError.invalidParams(undefined, `Unsupported content block type: ${block.type}`);
+        }
+    }
+}
+
+/** ACP media blocks and the Codex input modality a model must list to receive each one. */
+const MEDIA_BLOCK_MODALITIES = [
+    {blockType: "image", modality: "image"},
+    {blockType: "audio", modality: "audio"},
+] as const satisfies ReadonlyArray<{blockType: string, modality: InputModality}>;
+
+/**
+ * Rejects a prompt that carries media the current model cannot take, before any of it reaches
+ * Codex. The ACP prompt capabilities hold for the whole agent and cannot change with the model,
+ * so this per-model check is what refuses, say, a voice message on a model without audio input.
+ */
+export function assertPromptModalitiesSupported(
+    prompt: ReadonlyArray<{type: string}>,
+    supportedModalities: ReadonlyArray<InputModality>,
+): void {
+    for (const {blockType, modality} of MEDIA_BLOCK_MODALITIES) {
+        if (!supportedModalities.includes(modality) && prompt.some(block => block.type === blockType)) {
+            throw acp.RequestError.invalidRequest(`The current model does not support ${modality} input`);
         }
     }
 }

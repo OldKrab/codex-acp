@@ -44,6 +44,7 @@ describe('CodexACPAgent - initialize', () => {
                 providers: {},
                 loadSession: true,
                 promptCapabilities: {
+                    audio: true,
                     embeddedContext: true,
                     image: true
                 },

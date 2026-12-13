@@ -1,10 +1,17 @@
 import type {SessionConfigOption} from "@agentclientprotocol/sdk/unstable";
-import type {ReasoningEffort} from "./app-server";
+import type {InputModality, ReasoningEffort} from "./app-server";
 import type {Model, ReasoningEffortOption} from "./app-server/v2";
 import {AIR_RECOMMENDED_CONFIG_VALUE_KEY, withAirMeta} from "./AirExtension";
+import {inputModalitiesMeta} from "./OpenAideExtension";
 
 export const MODEL_CONFIG_ID = "model";
 export const REASONING_EFFORT_CONFIG_ID = "reasoning_effort";
+
+/**
+ * The inputs the adapter assumes for a model that Codex's catalog does not list, such as a custom model id.
+ * Prompt validation and the model option both use it, so a client is never told a model hears what it refuses.
+ */
+export const UNLISTED_MODEL_INPUT_MODALITIES: ReadonlyArray<InputModality> = ["text", "image"];
 
 /**
  * Turn Codex's GPT display ids into compact picker labels without coupling the
@@ -33,31 +40,49 @@ export function findSupportedEffort(
     return options.find(o => o.reasoningEffort === effort)?.reasoningEffort;
 }
 
-type ModelOption = { value: string; name: string; description: string | null };
+type ModelOption = { value: string; name: string; description: string | null; _meta?: Record<string, unknown> };
 
-/** The entries of the session `model` option. */
-function modelOptions(availableModels: ReadonlyArray<Model>, currentBaseModelId: string | null): Array<ModelOption> {
+/**
+ * The entries of the session `model` option. With `describeInputModalities` each entry carries
+ * `_meta.openaide.inputModalities`, so the client can tell which models hear audio before it sends any.
+ */
+function modelOptions(
+    availableModels: ReadonlyArray<Model>,
+    currentBaseModelId: string | null,
+    describeInputModalities = false,
+): Array<ModelOption> {
+    const describe = (modalities: ReadonlyArray<InputModality>) =>
+        describeInputModalities ? {_meta: inputModalitiesMeta(modalities)} : {};
     const options: Array<ModelOption> = availableModels.map(model => ({
         value: model.id,
         name: formatModelDisplayName(model.displayName),
         description: model.description,
+        ...describe(model.inputModalities),
     }));
     if (currentBaseModelId !== null && !availableModels.some(model => model.id === currentBaseModelId)) {
         options.unshift({
             value: currentBaseModelId,
             name: formatModelDisplayName(currentBaseModelId),
             description: null,
+            ...describe(UNLISTED_MODEL_INPUT_MODALITIES),
         });
     }
     return options;
 }
 
+export type ModelConfigOptionExtras = {
+    /** The catalog's default model, advertised as the AIR recommended value. */
+    recommendedModelId?: string | undefined;
+    /** The client declared `_meta.openaide.modelInputModalities` (see `OpenAideExtension`). */
+    describeInputModalities?: boolean;
+};
+
 export function createModelConfigOption(
     availableModels: Array<Model>,
     currentBaseModelId: string,
-    recommendedModelId?: string,
+    {recommendedModelId, describeInputModalities = false}: ModelConfigOptionExtras = {},
 ): SessionConfigOption {
-    const options = modelOptions(availableModels, currentBaseModelId);
+    const options = modelOptions(availableModels, currentBaseModelId, describeInputModalities);
 
     const recommendation = recommendedModelId && options.some(option => option.value === recommendedModelId)
         ? recommendedModelId

@@ -12,6 +12,7 @@
     "providers": {},
     "loadSession": true,
     "promptCapabilities": {
+      "audio": true,
       "embeddedContext": true,
       "image": true
     },

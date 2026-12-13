@@ -9,7 +9,8 @@ Use [OpenAI Codex](https://github.com/openai/codex) from [Agent Client Protocol]
 - ChatGPT, API key, and client-provided custom gateway authentication.
 - Model, reasoning effort, fast mode, approval, sandbox mode, and configured [Codex permission profile](docs/permission-profiles.md) selection.
 - Concrete recommended model and reasoning-effort values through the opt-in [AIR recommended config values](docs/air-extensions.md#recommended-config-values) capability.
-- Text prompts, embedded context, images, resource links, and additional workspace directories.
+- Text prompts, embedded context, images, audio, resource links, and additional workspace directories. Images and audio reach only a model whose Codex `inputModalities` list them.
+- Per-model input modalities for OpenAIDE: a client that declares `clientCapabilities._meta.openaide.modelInputModalities: true` gets `_meta.openaide.inputModalities` (Codex's list, such as `["text", "image", "audio"]`) on each value of the `model` option, so it can tell which models hear audio before it sends any. A model missing from Codex's catalog is listed as `["text", "image"]`, the inputs the adapter accepts for it.
 - Shell command, file change, [permission request](docs/air-extensions.md#permission-presentation), MCP tool call, terminal output, reasoning, plan, web search, image generation, image view, token usage, and review events.
 - Compact file changes through the negotiated [AIR diff patch extension](docs/air-extensions.md#diff-patch).
 - For AIR, one tool call shape with each fact in one field, as the [tool call contract](docs/air-extensions.md#tool-call-contract) defines. Other clients keep the earlier fields.

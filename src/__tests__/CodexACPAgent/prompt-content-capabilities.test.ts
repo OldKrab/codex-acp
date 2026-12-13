@@ -1,5 +1,6 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {connectSession} from './v2-prompt-harness';
+import {createTestModel} from '../acp-test-utils';
 
 describe.each([1, 2] as const)('ACP v%s prompt content capabilities', (version) => {
     it('rejects an unknown authentication method', async () => {
@@ -48,7 +49,7 @@ describe.each([1, 2] as const)('ACP v%s prompt content capabilities', (version) 
         }
     });
 
-    it('rejects unadvertised audio before inserting any part of a mixed prompt', async () => {
+    it('rejects audio for a model without audio input before inserting any part of a mixed prompt', async () => {
         const session = await connectSession(version);
         try {
             const error = await session.sendPrompt([
@@ -57,6 +58,29 @@ describe.each([1, 2] as const)('ACP v%s prompt content capabilities', (version) 
             ]).then(() => null, error => ({code: error.code, message: error.message}));
             await expect(JSON.stringify({error, turnStarts: session.turnStartParams, updates: session.transcript}, null, 2))
                 .toMatchFileSnapshot(`data/prompt-content-capabilities-v${version}.json`);
+        } finally {
+            session.connection.close();
+        }
+    });
+
+    it('sends audio to a model with audio input as a data URL', async () => {
+        const session = await connectSession(version, {codexResponses: {
+            "model/list": async () => ({
+                data: [createTestModel({id: "gpt-5", inputModalities: ["text", "image", "audio"]})],
+                nextCursor: null,
+            }),
+        }});
+        try {
+            // The turn never completes here; the test only reads what reached `turn/start`.
+            session.sendPrompt([
+                {type: "text", text: "What did I say?"},
+                {type: "audio", data: "AA==", mimeType: "audio/webm"},
+            ]).catch(() => {});
+            await vi.waitFor(() => expect(session.turnStartParams).toHaveLength(1));
+            expect(session.turnStartParams.map(params => params["input"])).toEqual([[
+                {type: "text", text: "What did I say?", text_elements: []},
+                {type: "audio", url: "data:audio/webm;base64,AA=="},
+            ]]);
         } finally {
             session.connection.close();
         }
