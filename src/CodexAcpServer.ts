@@ -111,6 +111,8 @@ import {CodexCommands} from "./CodexCommands";
 import {SteeringQueue} from "./SteeringQueue";
 import type {QuotaMeta} from "./QuotaMeta";
 import {logger} from "./Logger";
+import {readAccountLimits as readCodexAccountLimits, subscribeToAccountLimitsUpdates, type AccountLimitsReadResponse} from "./AccountLimits";
+import {clientSupportsAccountLimits} from "./OpenAideExtension";
 import {settledWithin} from "./StdUtils";
 import type {ToolCallReports} from "./ToolCallReports";
 import {AcpClientDelivery} from "./AcpClientDelivery";
@@ -564,6 +566,7 @@ export class CodexAcpServer {
     private readonly codexProcessState: CodexProcessState | null;
     /** Brings the app-server back after a crash; `null` without a process state (tests). */
     private readonly recovery: AppServerRecovery<SessionState> | null;
+    private readonly stopAccountLimitsSubscription: () => void;
     private initializeRequest: Pick<acp.InitializeRequest, "clientInfo"> | null = null;
     private providerUpdate: Promise<void> | null = null;
     /** The last provider update failed, so the app-server may not run the routing of the agent. */
@@ -653,6 +656,23 @@ export class CodexAcpServer {
         this.currentAuthStatus = null;
         this.availableCommands = this.createAvailableCommands(codexAcpClient);
         this.recovery = this.createRecovery();
+        this.stopAccountLimitsSubscription = subscribeToAccountLimitsUpdates(
+            handler => this.codexAcpClient.appServerClient.onClientTransportEvent(handler),
+            (method, params) => this.connection.notify(method, params),
+            () => clientSupportsAccountLimits(this.clientCapabilities),
+        );
+    }
+
+    disposeAccountLimitsSubscription(): void {
+        this.stopAccountLimitsSubscription();
+    }
+
+    async readAccountLimits(): Promise<AccountLimitsReadResponse> {
+        return await readCodexAccountLimits(async () => {
+            const appServer = this.ensureAppServer();
+            if (appServer) await appServer;
+            return await this.runWithProcessCheck(() => this.codexAcpClient.getRateLimits());
+        });
     }
 
     private createAvailableCommands(client: CodexAcpClient): CodexCommands {

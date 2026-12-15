@@ -134,6 +134,16 @@ Command replies, review results, and terminal/retrying errors retain their exist
 failure channels. Clients advertising session compaction support continue to receive the dedicated
 compaction lifecycle instead of the legacy completion advisory.
 
+### Account limits
+
+The adapter answers the sessionless `_openaide/accountLimits/read` request using
+`account/rateLimits/read` and publishes `_openaide/accountLimits` once per Codex
+`account/rateLimits/updated` notification when the client declares
+`clientCapabilities._meta.openaide.accountLimits: true`. The payload contains only the standard
+`codex` bucket's 5-hour and weekly windows; legacy app-server responses without bucket maps use
+their single-bucket value. Model-specific buckets, credits, and unrecognized window durations are
+omitted.
+
 ### Unsupported skills
 
 The adapter disables Codex skills whose output ACP clients cannot show, and leaves them out of the skill commands and
