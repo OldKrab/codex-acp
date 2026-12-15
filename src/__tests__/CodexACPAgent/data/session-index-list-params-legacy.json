@@ -1,6 +1,7 @@
 {
   "airWithoutSessionIndex": {
     "cursor": "cursor-1",
+    "sortKey": "recency_at",
     "modelProviders": [],
     "sourceKinds": [
       "cli",
@@ -9,12 +10,12 @@
       "unknown"
     ],
     "cwd": "/repo/project",
-    "sortKey": "updated_at",
     "sortDirection": "desc",
     "useStateDbOnly": true
   },
   "plain": {
     "cursor": "cursor-1",
+    "sortKey": "recency_at",
     "modelProviders": [],
     "sourceKinds": [
       "cli",
@@ -23,7 +24,6 @@
       "unknown"
     ],
     "cwd": "/repo/project",
-    "sortKey": "updated_at",
     "sortDirection": "desc",
     "useStateDbOnly": true
   }

@@ -152,8 +152,8 @@ describe("CodexACPAgent - loadSession", () => {
             name: null,
             turns: [{
                 id: `turn-${id}`,
-                rootTurnId: null,
                 clientTurnId: null,
+                rootTurnId: null,
                 itemsView: "full",
                 status: "completed",
                 error: null,
@@ -231,8 +231,8 @@ describe("CodexACPAgent - loadSession", () => {
                 id: "child-history-message-1",
                 text: "Persisted first-generation output",
                 phase: null,
-                memoryCitation: null,
                 moderation: null,
+                memoryCitation: null,
                 delivery: null,
                 questions: null,
             },
@@ -240,8 +240,8 @@ describe("CodexACPAgent - loadSession", () => {
         const firstChildTurn = child.turns[0]!;
         child.turns.push({
             id: "turn-child-history-2",
+            clientTurnId: null,
             rootTurnId: firstChildTurn.rootTurnId,
-            clientTurnId: firstChildTurn.clientTurnId,
             itemsView: firstChildTurn.itemsView,
             status: firstChildTurn.status,
             error: firstChildTurn.error,
@@ -253,8 +253,8 @@ describe("CodexACPAgent - loadSession", () => {
                 id: "child-history-message-2",
                 text: "Persisted second-generation output",
                 phase: null,
-                memoryCitation: null,
                 moderation: null,
+                memoryCitation: null,
                 delivery: null,
                 questions: null,
             }],
@@ -326,8 +326,8 @@ describe("CodexACPAgent - loadSession", () => {
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
         const turn = (id: string, items: Thread["turns"][number]["items"]): Thread["turns"][number] => ({
             id,
-            rootTurnId: null,
             clientTurnId: null,
+            rootTurnId: null,
             itemsView: "full",
             status: "completed",
             error: null,
@@ -380,8 +380,8 @@ describe("CodexACPAgent - loadSession", () => {
             id,
             text: id,
             phase: null,
-            memoryCitation: null,
             moderation: null,
+            memoryCitation: null,
             delivery: null,
             questions: null,
         });
@@ -475,8 +475,8 @@ describe("CodexACPAgent - loadSession", () => {
         appServer.listModels = vi.fn().mockResolvedValue({data: [model], nextCursor: null});
         const turn = (id: string, items: Thread["turns"][number]["items"]): Thread["turns"][number] => ({
             id,
-            rootTurnId: null,
             clientTurnId: null,
+            rootTurnId: null,
             itemsView: "full",
             status: "completed",
             error: null,
@@ -668,8 +668,8 @@ describe("CodexACPAgent - loadSession", () => {
             turns: [
                 {
                     id: "turn-1",
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "full",
                     status: "completed",
                     error: null,
@@ -692,8 +692,8 @@ describe("CodexACPAgent - loadSession", () => {
                             id: "item-agent-1",
                             text: "Hello!",
                             phase: null,
-                            memoryCitation: null,
                             moderation: null,
+                            memoryCitation: null,
                             delivery: null,
                             questions: null,
                         },
@@ -732,9 +732,9 @@ describe("CodexACPAgent - loadSession", () => {
                         },
                         {
                             type: "mcpToolCall",
+                            environmentId: null,
                             id: "item-mcp-1",
                             server: "github",
-                            environmentId: null,
                             tool: "search",
                             status: "completed",
                             arguments: {},

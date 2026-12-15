@@ -14,7 +14,7 @@ When custom profiles exist, the config option groups entries under **Sandbox Mod
 
 ## Initial and restored modes
 
-New, loaded, resumed, and forked sessions select the active custom profile reported by Codex when that profile is available. Unavailable active profiles keep the adapter's default `agent` mode (Auto review).
+New, loaded, resumed, and forked sessions select the active custom profile reported by Codex when that profile is available. Unavailable profiles use the default allowed mode when no saved policy needs restoration.
 
 `INITIAL_AGENT_MODE` overrides the active profile. Set it to an available mode ID, including `permission-profile:<profile-id>`. An unavailable override falls back to the default mode.
 
@@ -25,6 +25,14 @@ The built-in modes send an unnamed sandbox policy. Native Codex resume discards 
 Before resuming or loading a thread that is not loaded, the adapter reads the thread's native history for its latest settings. A saved policy equal to a built-in profile (`:read-only`, `:workspace`, or `:danger-full-access`) is resumed with that profile named in `thread/resume.permissions`, which restores the same rules. The session then continues in the preset with the same sandbox and the restored approval policy and reviewer, or in a **Session policy** mode with exactly those settings when no preset matches; `INITIAL_AGENT_MODE` does not apply to it. A saved named profile is left to native resume, and the resume fails if native reports a different profile, for example because the profile no longer exists. Any other saved policy fails with an error instead of being rounded to a preset. Damaged history fails the same way unless a later complete turn context follows the damage.
 
 Resume and load pass a model provider only when the adapter has one configured, because any provider stops native resume from restoring the session's saved model and reasoning effort.
+
+## Managed requirements
+
+Session setup and `session/options` also read `configRequirements/read`. Codex rejects every turn whose approval policy, approvals reviewer or sandbox mode the managed requirements (`requirements.toml`, MDM or the ChatGPT workspace) do not allow. So the adapter omits the built-in and custom modes that use a disallowed value of `allowedApprovalPolicies`, `allowedApprovalsReviewers` or `allowedSandboxModes`. For example, `allowed_approvals_reviewers = ["user"]` removes `agent` (Auto review), and sessions start in `workspace-write`. Selecting an omitted mode returns invalid params.
+
+Every mode stays offered when Codex reports no requirements, when the request fails, or when the requirements allow none of the modes. `allowedApprovalsReviewers` belongs to Codex's experimental schema, like the permission fields below.
+
+When the saved built-in mode conflicts with managed requirements, the adapter refuses to resume. Falling back to a different mode could grant additional permissions.
 
 ## Applying permissions
 

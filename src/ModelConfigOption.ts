@@ -1,7 +1,11 @@
 import type {SessionConfigOption} from "@agentclientprotocol/sdk/unstable";
 import type {InputModality, ReasoningEffort} from "./app-server";
 import type {Model, ReasoningEffortOption} from "./app-server/v2";
-import {AIR_RECOMMENDED_CONFIG_VALUE_KEY, withAirMeta} from "./AirExtension";
+import {
+    AIR_MODEL_REASONING_EFFORTS_KEY,
+    AIR_RECOMMENDED_CONFIG_VALUE_KEY,
+    withAirMeta,
+} from "./AirExtension";
 import {inputModalitiesMeta} from "./OpenAideExtension";
 
 export const MODEL_CONFIG_ID = "model";
@@ -42,6 +46,16 @@ export function findSupportedEffort(
 
 type ModelOption = { value: string; name: string; description: string | null; _meta?: Record<string, unknown> };
 
+/** The AIR effort list of one model: its efforts in the Codex order, and its default effort when the list has it. */
+function modelReasoningEfforts(model: Model): { values: Array<ReasoningEffort>; recommended?: ReasoningEffort } | null {
+    if (model.supportedReasoningEfforts.length === 0) return null;
+    const recommended = findSupportedEffort(model.supportedReasoningEfforts, model.defaultReasoningEffort);
+    return {
+        values: model.supportedReasoningEfforts.map(option => option.reasoningEffort),
+        ...(recommended ? {recommended} : {}),
+    };
+}
+
 /**
  * The entries of the session `model` option. With `describeInputModalities` each entry carries
  * `_meta.openaide.inputModalities`, so the client can tell which models hear audio before it sends any.
@@ -74,15 +88,21 @@ export type ModelConfigOptionExtras = {
     /** The catalog's default model, advertised as the AIR recommended value. */
     recommendedModelId?: string | undefined;
     /** The client declared `_meta.openaide.modelInputModalities` (see `OpenAideExtension`). */
+    withReasoningEfforts?: boolean;
     describeInputModalities?: boolean;
 };
 
 export function createModelConfigOption(
     availableModels: Array<Model>,
     currentBaseModelId: string,
-    {recommendedModelId, describeInputModalities = false}: ModelConfigOptionExtras = {},
+    {recommendedModelId, withReasoningEfforts, describeInputModalities = false}: ModelConfigOptionExtras = {},
 ): SessionConfigOption {
-    const options = modelOptions(availableModels, currentBaseModelId, describeInputModalities);
+    const options = modelOptions(availableModels, currentBaseModelId, describeInputModalities).map(option => {
+        if (!withReasoningEfforts) return option;
+        const model = availableModels.find(candidate => candidate.id === option.value);
+        const efforts = model ? modelReasoningEfforts(model) : null;
+        return efforts ? {...option, _meta: withAirMeta(option._meta, AIR_MODEL_REASONING_EFFORTS_KEY, efforts)} : option;
+    });
 
     const recommendation = recommendedModelId && options.some(option => option.value === recommendedModelId)
         ? recommendedModelId
@@ -114,6 +134,7 @@ export function createReasoningEffortConfigOption(
         category: "thought_level",
         type: "select",
         currentValue: currentEffort,
+        // Codex supplies the model's effort ordering, including provider-defined levels.
         options: supportedReasoningEfforts.map(option => ({
             value: option.reasoningEffort,
             name: capitalize(option.reasoningEffort),

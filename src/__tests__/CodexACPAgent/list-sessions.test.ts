@@ -78,13 +78,13 @@ describe("CodexACPAgent - list sessions", () => {
         expect(codexAppServerClient.threadList).toHaveBeenNthCalledWith(1, expect.objectContaining({
             cwd: "/repo/project",
             cursor: null,
-            sortKey: "updated_at",
+            sortKey: "recency_at",
             sortDirection: "desc",
         }));
         expect(codexAppServerClient.threadList).toHaveBeenNthCalledWith(2, expect.objectContaining({
             cwd: "/repo/project",
             cursor: "project-page-2",
-            sortKey: "updated_at",
+            sortKey: "recency_at",
             sortDirection: "desc",
         }));
         for (const [params] of vi.mocked(codexAppServerClient.threadList).mock.calls) {
@@ -199,6 +199,7 @@ describe("CodexACPAgent - list sessions", () => {
         const response = await codexAcpAgent.listSessions(params);
 
         expect(codexAppServerClient.threadList).toHaveBeenCalledWith(expect.objectContaining({
+            sortKey: "recency_at",
             sourceKinds: [
                 "cli",
                 "vscode",

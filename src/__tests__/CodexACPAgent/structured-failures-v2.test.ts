@@ -77,14 +77,14 @@ describe("standard ACP v2 terminal failures", () => {
         await settle();
 
         const idle = lastIdle(client);
-        expect(idle).toMatchObject({state: "idle", stopReason: "error", error: {code: -32603, message: "Try again later."}});
+        expect(idle).toMatchObject({state: "idle", stopReason: "error", error: {code: -32003, message: "Try again later."}});
         expect(JSON.stringify(idle)).not.toContain("private diagnostics");
         if (air) expect(idle._meta).toHaveProperty("jetbrains.air.sessionFailure.severity", "error");
         else expect(idle._meta).not.toHaveProperty("jetbrains");
         await expect(dump(idle)).toMatchFileSnapshot(`data/structured-failure-v2-provider-${air ? "air" : "plain"}.json`);
 
         await client.request("session/resume", {sessionId, cwd});
-        expect(lastIdle(client)).toEqual({sessionUpdate: "state_update", state: "idle"});
+        expect(lastIdle(client)).toEqual({sessionUpdate: "state_update", state: "idle", background: []});
     });
 
     it.each([false, true])("explains an unreachable ChatGPT backend as a connection failure (%s)", async air => {

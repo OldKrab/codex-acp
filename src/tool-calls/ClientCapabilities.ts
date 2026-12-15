@@ -30,6 +30,7 @@ export type AirCapabilities = {
 type ClientCapabilityValues = {
     readonly airClient: boolean;
     readonly codexMessagePhase: boolean;
+    readonly openAideSubagents: boolean;
     readonly airToolCallContract: boolean;
     readonly terminalOutput: boolean;
     readonly terminalOutputDelta: boolean;
@@ -51,6 +52,7 @@ export class ClientCapabilities {
     static readonly DEFAULT = new ClientCapabilities({
         airClient: false,
         codexMessagePhase: false,
+        openAideSubagents: false,
         airToolCallContract: false,
         terminalOutput: false,
         terminalOutputDelta: false,
@@ -65,6 +67,7 @@ export class ClientCapabilities {
     readonly airClient: boolean;
     /** Requests native agent message phases in `_meta.codex.phase`. */
     readonly codexMessagePhase: boolean;
+    readonly openAideSubagents: boolean;
     /** The client gets the tool call reports of the AIR tool call contract. Only AIR on ACP v1 does. */
     readonly airToolCallContract: boolean;
     /** The client declares `_meta.terminal_output`, the Zed convention for command output chunks. */
@@ -83,6 +86,7 @@ export class ClientCapabilities {
     private constructor(values: ClientCapabilityValues) {
         this.airClient = values.airClient;
         this.codexMessagePhase = values.codexMessagePhase;
+        this.openAideSubagents = values.openAideSubagents;
         this.airToolCallContract = values.airToolCallContract;
         this.terminalOutput = values.terminalOutput;
         this.terminalOutputDelta = values.terminalOutputDelta;
@@ -99,6 +103,7 @@ export class ClientCapabilities {
         return new ClientCapabilities({
             airClient,
             codexMessagePhase: requestsMessagePhase(capabilities),
+            openAideSubagents: requestsDelegation(capabilities),
             airToolCallContract: airClient,
             terminalOutput: capabilities?._meta?.["terminal_output"] === true,
             terminalOutputDelta: capabilities?._meta?.["terminal_output_delta"] === true,
@@ -126,6 +131,7 @@ export class ClientCapabilities {
         return new ClientCapabilities({
             airClient: isAirClient(capabilities),
             codexMessagePhase: requestsMessagePhase(capabilities),
+            openAideSubagents: requestsDelegation(capabilities),
             airToolCallContract: false,
             terminalOutput: true,
             terminalOutputDelta: false,
@@ -157,4 +163,10 @@ export class ClientCapabilities {
 function requestsMessagePhase(capabilities: acp.ClientCapabilities | null | undefined): boolean {
     const meta = capabilities?._meta?.["openaide"];
     return typeof meta === "object" && meta !== null && "messagePhase" in meta && meta.messagePhase === true;
+}
+
+/** OpenAIDE shows the delegated prompt in the child even before the child echoes it. */
+function requestsDelegation(capabilities: acp.ClientCapabilities | null | undefined): boolean {
+    const meta = capabilities?._meta?.["openaide"];
+    return typeof meta === "object" && meta !== null && "nativeSubagentSessions" in meta && meta.nativeSubagentSessions === true;
 }

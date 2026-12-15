@@ -23,9 +23,9 @@ function mcpStarted(id: string, turnId: string, threadId = "thread"): ServerNoti
             startedAtMs: 0,
             item: {
                 type: "mcpToolCall",
+                environmentId: null,
                 id,
                 server: "server",
-                environmentId: null,
                 tool: "tool",
                 status: "inProgress",
                 arguments: {},
@@ -92,8 +92,8 @@ function turnCompleted(threadId: string): ServerNotification {
             turn: {
                 id: `turn-${threadId}`,
                 items: [],
-                rootTurnId: null,
                 clientTurnId: null,
+                rootTurnId: null,
                 itemsView: "full",
                 status: "completed",
                 error: null,
@@ -117,8 +117,8 @@ describe("PermissionLifecycleContext", () => {
                 turn: {
                     id: "turn-1",
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "full",
                     status: "completed",
                     error: null,
