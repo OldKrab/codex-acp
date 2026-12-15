@@ -169,6 +169,7 @@ import {
     createAgentTextThoughtChunk,
     createMessagePhaseMeta,
     createUserMessageChunk,
+    planPhaseMeta,
 } from "./ContentChunks";
 import {
     publishGoalSessionInfo,
@@ -4164,7 +4165,7 @@ export class CodexAcpServer {
             case "subAgentActivity":
                 return [renderer.render(SubagentActivityReporter.activity(item, "completed", "start"))];
             case "agentMessage": {
-                const meta = createMessagePhaseMeta(item.phase, sessionState.clientCapabilities.airClient);
+                const meta = createMessagePhaseMeta(item.phase, sessionState.clientCapabilities);
                 return [{
                     sessionUpdate: "agent_message_chunk",
                     messageId: item.id,
@@ -4265,7 +4266,7 @@ export class CodexAcpServer {
         return createAgentTextMessageChunk(
             item.text,
             item.id,
-            createMessagePhaseMeta("final_answer", this.capabilities.airClient),
+            planPhaseMeta(this.capabilities.airClient),
         );
     }
 

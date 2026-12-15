@@ -1,15 +1,19 @@
 import type {ContentBlock} from "@agentclientprotocol/sdk/unstable";
 import type {UpdateSessionEvent} from "./ACPSessionConnection";
 import {AIR_MESSAGE_PHASE_KEY, airOnlyMeta} from "./AirExtension";
+import type {ClientCapabilities} from "./tool-calls/ClientCapabilities";
 
 type AcpMeta = Record<string, unknown>;
 
-/** The Codex phase of an agent message. Only AIR gets it, in `_meta.jetbrains.air.phase`. */
-export function createMessagePhaseMeta(phase: string | null | undefined, airClient: boolean): AcpMeta | undefined {
-    if (!phase) {
-        return undefined;
-    }
-    return airOnlyMeta(airClient, AIR_MESSAGE_PHASE_KEY, phase);
+/** Real messages carry the native phase for opted-in clients. Synthetic plan text stays AIR-only. */
+export function createMessagePhaseMeta(phase: string | null | undefined, client: ClientCapabilities): AcpMeta | undefined {
+    if (!phase) return undefined;
+    const air = airOnlyMeta(client.airClient, AIR_MESSAGE_PHASE_KEY, phase);
+    return client.codexMessagePhase ? {...air, codex: {phase}} : air;
+}
+
+export function planPhaseMeta(airClient: boolean): AcpMeta | undefined {
+    return airOnlyMeta(airClient, AIR_MESSAGE_PHASE_KEY, "final_answer");
 }
 
 export function createUserMessageChunk(content: ContentBlock, messageId?: string, meta?: AcpMeta): UpdateSessionEvent {

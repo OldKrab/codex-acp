@@ -845,7 +845,7 @@ export class CodexEventHandler {
     private createAgentMessageText(text: string, itemId: string, threadId: string): UpdateSessionEvent | null {
         if (text.length === 0) return null;
         const phase = this.streamsFor(threadId).agentMessagePhases.get(itemId) ?? null;
-        const meta = createMessagePhaseMeta(phase, this.sessionState.clientCapabilities.airClient);
+        const meta = createMessagePhaseMeta(phase, this.sessionState.clientCapabilities);
         return createAgentTextMessageChunk(text, itemId, meta);
     }
 
