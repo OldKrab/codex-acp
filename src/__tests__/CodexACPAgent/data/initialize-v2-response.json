@@ -14,20 +14,24 @@
       },
       "mcp": {
         "stdio": {},
-        "http": {}
+        "http": {},
+        "acp": {}
       },
       "delete": {},
       "additionalDirectories": {},
       "systemPrompt": {},
       "fork": {},
+      "options": {},
       "title": {}
     },
     "auth": {
+      "status": {},
       "_meta": {
         "authStatus": {}
       }
     },
-    "providers": {}
+    "providers": {},
+    "quota": {}
   },
   "authMethods": [
     {
@@ -70,6 +74,9 @@
     "steering": {
       "supported": true
     },
+    "sessionRead": {
+      "supported": true
+    },
     "jetbrains": {
       "air": {
         "version": 1,
@@ -87,9 +94,9 @@
           "sessionFailure",
           "agentFileChangeReport",
           "customInstructions",
-          "nativeSubagentSessions",
-          "asyncTasks",
-          "recommendedValue"
+          "recommendedValue",
+          "modelList",
+          "knownModels"
         ]
       }
     }

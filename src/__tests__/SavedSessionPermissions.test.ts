@@ -126,6 +126,14 @@ describe("AgentMode.forResumedSession", () => {
         expect(availableAgentModes.map(mode => mode.id)).toEqual([...modes.map(mode => mode.id), "session-policy"]);
     });
 
+    it("does not replace a forbidden saved read-only mode with a writable default", () => {
+        const requirements = {allowedSandboxModes: ["workspace-write" as const]};
+        const allowed = AgentMode.all([], "on-request", "user", requirements);
+        expect(() => AgentMode.forResumedSession(
+            allowed, ":read-only", {approvalPolicy: "on-request", approvalsReviewer: "user"}, requirements,
+        )).toThrow("Cannot safely restore");
+    });
+
     it("keeps the initial mode when nothing was restored", () => {
         expect(AgentMode.forResumedSession(modes, null, undefined).agentMode).toBe(AgentMode.DEFAULT_AGENT_MODE);
     });

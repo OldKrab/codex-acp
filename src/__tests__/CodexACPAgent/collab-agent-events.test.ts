@@ -204,7 +204,7 @@ describe("CodexEventHandler - collab agent tool call events", () => {
             params: {threadId: "thread-paris", requestId: 7},
         });
         await mockFixture.getCodexAcpClient().waitForSessionNotifications(sessionId);
-        expect(mockFixture.getAcpConnectionEvents([])).toContainEqual(expect.objectContaining({
+        expect(mockFixture.getAcpConnectionEvents([])).not.toContainEqual(expect.objectContaining({
             method: "completeElicitation",
             args: [{elicitationId: "legacy-child-url"}],
         }));
@@ -340,8 +340,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                     turn: {
                         id: "turn-child",
                         items: [],
-                        rootTurnId: null,
                         clientTurnId: null,
+                        rootTurnId: null,
                         itemsView: "notLoaded",
                         status: "completed",
                         error: null,
@@ -358,8 +358,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                     turn: {
                         id: "turn-1",
                         items: [],
-                        rootTurnId: null,
                         clientTurnId: null,
+                        rootTurnId: null,
                         itemsView: "notLoaded",
                         status: "completed",
                         error: null,
@@ -972,8 +972,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 threadId: sessionId,
                 turn: {
                     ...completedTurn,
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     startedAt: null,
                     completedAt: null,
@@ -1038,8 +1038,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 threadId: sessionId,
                 turn: {
                     ...completedTurn,
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     startedAt: null,
                     completedAt: null,
@@ -1173,8 +1173,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id: "first-child-turn",
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status: "failed",
                     error: null,
@@ -1271,8 +1271,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                     turn: {
                         id: "turn-child-a",
                         items: [],
-                        rootTurnId: null,
                         clientTurnId: null,
+                        rootTurnId: null,
                         itemsView: "notLoaded",
                         status: "completed",
                         error: null,
@@ -1298,8 +1298,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
         const turn = (id: string, status: "inProgress" | "completed") => ({
             id,
             items: [],
-            rootTurnId: null,
             clientTurnId: null,
+            rootTurnId: null,
             itemsView: "notLoaded" as const,
             status,
             error: null,
@@ -1451,8 +1451,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id: `child-turn-${status}`,
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status,
                     error: null,
@@ -1536,8 +1536,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id,
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status,
                     error: null,
@@ -1651,8 +1651,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id: `turn-${threadId}`,
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status: "completed",
                     error: null,
@@ -1879,8 +1879,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id: "atomic-turn",
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status: "completed",
                     error: null,
@@ -1942,8 +1942,8 @@ describe("CodexEventHandler - collab agent tool call events", () => {
                 turn: {
                     id: `${threadId}-turn`,
                     items: [],
-                    rootTurnId: null,
                     clientTurnId: null,
+                    rootTurnId: null,
                     itemsView: "notLoaded",
                     status,
                     error: null,

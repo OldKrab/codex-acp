@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {createModelConfigOption, formatModelDisplayName} from "../ModelConfigOption";
+import {createModelConfigOption, createReasoningEffortConfigOption, formatModelDisplayName} from "../ModelConfigOption";
 import {createTestModel} from "./acp-test-utils";
 
 describe("formatModelDisplayName", () => {
@@ -42,24 +42,63 @@ describe("createModelConfigOption", () => {
         });
     });
 
-    it("lists each model's input modalities when the client reads them", () => {
+    describe("with per-model reasoning efforts", () => {
+        const efforts = (...levels: string[]) => levels.map(reasoningEffort => ({reasoningEffort, description: reasoningEffort}));
         const models = [
-            createTestModel({id: "gpt-6.3-astra", inputModalities: ["text", "image", "audio"]}),
-            createTestModel({id: "gpt-5.5", inputModalities: ["text", "image"]}),
+            createTestModel({
+                id: "ordered",
+                supportedReasoningEfforts: efforts("xhigh", "low", "custom", "high"),
+                defaultReasoningEffort: "high",
+            }),
+            createTestModel({id: "unlisted-default", supportedReasoningEfforts: efforts("low"), defaultReasoningEffort: "medium"}),
+            createTestModel({id: "no-efforts", supportedReasoningEfforts: []}),
         ];
 
-        const option = createModelConfigOption(models, "custom-model", {describeInputModalities: true});
+        it("lists the efforts of each model in the Codex order with the default as the recommendation", () => {
+            const option = createModelConfigOption(models, "uncataloged", {withReasoningEfforts: true});
+            expect(option.type === "select" && option.options).toEqual([
+                {value: "uncataloged", name: "uncataloged", description: null},
+                {
+                    value: "ordered", name: "ordered", description: "ordered model",
+                    _meta: {jetbrains: {air: {version: 1, reasoningEfforts: {
+                        values: ["xhigh", "low", "custom", "high"],
+                        recommended: "high",
+                    }}}},
+                },
+                {
+                    value: "unlisted-default", name: "unlisted-default", description: "unlisted-default model",
+                    _meta: {jetbrains: {air: {version: 1, reasoningEfforts: {values: ["low"]}}}},
+                },
+                {value: "no-efforts", name: "no-efforts", description: "no-efforts model"},
+            ]);
+        });
 
-        expect(option.type === "select" && option.options).toEqual([
-            expect.objectContaining({value: "custom-model", _meta: {openaide: {inputModalities: ["text", "image"]}}}),
-            expect.objectContaining({value: "gpt-6.3-astra", _meta: {openaide: {inputModalities: ["text", "image", "audio"]}}}),
-            expect.objectContaining({value: "gpt-5.5", _meta: {openaide: {inputModalities: ["text", "image"]}}}),
-        ]);
+        it.each(["ordered", "unlisted-default"])("recommends the effort that the effort option of %s recommends", id => {
+            const model = models.find(candidate => candidate.id === id)!;
+            const modelOption = createModelConfigOption(models, id, {withReasoningEfforts: true});
+            const effortOption = createReasoningEffortConfigOption(
+                model.supportedReasoningEfforts, model.defaultReasoningEffort, model.defaultReasoningEffort,
+            );
+            const entry = modelOption.type === "select"
+                ? modelOption.options.find(option => "value" in option && option.value === id)
+                : undefined;
+            const air = (meta: unknown) => (meta as {jetbrains: {air: Record<string, any>}} | undefined)?.jetbrains.air;
+            expect(air(entry?._meta)?.["reasoningEfforts"].recommended).toBe(air(effortOption._meta)?.["recommendedValue"]);
+        });
+
+        it("adds no entry metadata by default", () => {
+            const option = createModelConfigOption(models, "ordered");
+            expect(option.type === "select" && option.options.some(entry => "_meta" in entry)).toBe(false);
+        });
     });
+});
 
-    it("adds no model metadata for a client that did not ask", () => {
-        const option = createModelConfigOption([createTestModel({inputModalities: ["text", "audio"]})], "model-id");
-
-        expect(option.type === "select" && option.options.every(value => !("_meta" in value))).toBe(true);
+describe("createReasoningEffortConfigOption", () => {
+    it("preserves the model's effort ordering, including advanced and provider-defined levels", () => {
+        const levels = ["none", "minimal", "low", "medium", "custom-between", "high", "xhigh", "max", "ultra", "persistent"];
+        const efforts = levels.map(reasoningEffort => ({reasoningEffort, description: reasoningEffort}));
+        const option = createReasoningEffortConfigOption(efforts, "high");
+        expect(option).toMatchObject({currentValue: "high", options: levels.map(value => ({value}))});
+        expect(efforts.map(option => option.reasoningEffort)).toEqual(levels);
     });
 });

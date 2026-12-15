@@ -1,3 +1,4 @@
+import {ACPSessionConnection} from "../../ACPSessionConnection";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {ServerNotification} from "../../app-server";
 import type {ThreadItem} from "../../app-server/v2";
@@ -31,7 +32,10 @@ describe.each([1, 2] as const)("ACP v%s delegated prompts", version => {
         await h.waitForNotifications();
         await h.request("session/list", {});
     }
-    const connect = async () => { h = await connectSession(version, {v1ClientCapabilities: {subagents: {}}}); };
+    const connect = async () => {
+        const _meta = {openaide: {nativeSubagentSessions: true}};
+        h = await connectSession(version, {v1ClientCapabilities: {subagents: {}, _meta}, clientCapabilities: {_meta}});
+    };
     const messages = (session: string) => h.scopedUpdates
         .filter(entry => entry.sessionId === session && entry.update.sessionUpdate === "session_message")
         .map(entry => entry.update as {content: Array<{text: string}>; senderSessionId: string; recipientSessionId: string; messageId: string});
@@ -283,10 +287,23 @@ describe.each([1, 2] as const)("ACP v%s delegated prompts", version => {
 
     it("reads a held child no further than one page ahead of the root", async () => {
         await connect();
+        // Observe replay at dispatch. The SDK can buffer client notifications until setup finishes.
+        const sent = vi.spyOn(ACPSessionConnection.prototype, "replayUpdate");
         const seenAtLastPage: string[] = [];
-        recordPages(async cursor => { if (cursor === "3") seenAtLastPage.push(...childOrder()); });
-        await load();
-        expect(seenAtLastPage).toEqual(["First", "One", "Again", "Two"]);
+        try {
+            recordPages(async cursor => {
+                if (cursor !== "3") return;
+                for (const [update] of sent.mock.calls) {
+                    if (update.sessionUpdate === "agent_message_chunk" && update.content.type === "text") {
+                        seenAtLastPage.push(update.content.text);
+                    }
+                }
+            });
+            await load();
+        } finally {
+            sent.mockRestore();
+        }
+        expect(seenAtLastPage).toEqual(["One", "Two"]);
         expect(childOrder()).toEqual(["First", "One", "Again", "Two", "Three", "Four"]);
         expect(gap()).toEqual([]);
     });
