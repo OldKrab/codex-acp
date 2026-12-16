@@ -183,6 +183,8 @@ const SUPPORTED_GATEWAY_PROTOCOLS: Record<acp.LlmProtocol, WireApi> = {
  * Converts ACP requests into corresponding app-server operations.
  */
 export class CodexAcpClient {
+    /** Threads this connection closed. Codex may keep them loaded, but sends their events to subscribers only. */
+    private readonly closedThreads = new Set<string>();
     private readonly codexClient: CodexAppServerClient;
     private readonly config: JsonObject;
     private readonly modelProvider: string | null;
@@ -744,6 +746,7 @@ export class CodexAcpClient {
         try {
             const saved = await this.savedPermissionsOverride(params.threadId, workspaceRoots, detachedThread);
             const response = await this.codexClient.threadResume({...params, ...saved.overrides});
+            this.closedThreads.delete(params.threadId);
             await this.verifyRestoredProfile(params.threadId, saved.profileId, response.activePermissionProfile?.id ?? null);
             return {
                 thread: response.thread,
@@ -765,6 +768,13 @@ export class CodexAcpClient {
             const providerError = modelProviderRequestError(params.threadId, err);
             if (providerError !== null) throw providerError;
             if (!isMissingRolloutError(err)) throw err;
+            // Only thread/resume subscribes again, so the live thread would run turns nobody sees end.
+            if (this.closedThreads.has(params.threadId)) {
+                logger.log("Thread has no rollout and was closed on this connection; reporting it missing", {
+                    threadId: params.threadId,
+                });
+                throw err;
+            }
             let response;
             try {
                 response = await this.codexClient.threadRead({threadId: params.threadId});
@@ -1297,6 +1307,7 @@ export class CodexAcpClient {
             await this.stopBackgroundTerminals(threadId);
         }
         await this.codexClient.threadUnsubscribe({threadId: sessionId});
+        this.closedThreads.add(sessionId);
         this.codexClient.clearThreadHandlers(sessionId);
         this.subagents.clear(sessionId);
     }
