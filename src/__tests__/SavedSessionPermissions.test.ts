@@ -88,6 +88,12 @@ describe("readSavedPermissions", () => {
         expect(await readSavedPermissions(file, threadId)).toEqual({kind: "preset", profile: ":read-only"});
     });
 
+    it("reads a record that contains Unicode line separators as one record", async () => {
+        const output = {type: "response_item", payload: {output: "before\u2028middle\u2029after"}};
+        const file = await history([meta, turn({permission_profile: {type: "disabled"}}), output]);
+        expect(await readSavedPermissions(file, threadId)).toEqual({kind: "preset", profile: ":danger-full-access"});
+    });
+
     it("ignores settings a fork copied from its parent", async () => {
         const file = await history([meta, turn(managed([special("root", "read")])), applied({permission_profile: {type: "disabled"}}, "parent")]);
         expect(await readSavedPermissions(file, threadId)).toEqual({kind: "preset", profile: ":read-only"});
