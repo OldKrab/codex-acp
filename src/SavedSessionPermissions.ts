@@ -1,9 +1,9 @@
 import {createReadStream} from "node:fs";
 import {stat} from "node:fs/promises";
 import path from "node:path";
-import {createInterface} from "node:readline";
 import {RequestError} from "@agentclientprotocol/sdk/unstable";
 import {logger} from "./Logger";
+import {LineSplitter} from "./StdUtils";
 
 /** Native Codex's built-in named permission profiles. */
 export type BuiltInPermissionProfile = ":read-only" | ":workspace" | ":danger-full-access";
@@ -56,9 +56,10 @@ export async function readSavedPermissions(historyPath: string, threadId: string
         // A damaged record cannot authorize falling back to an older policy; only a
         // later complete turn context establishes the policy again.
         let damaged = false;
-        const lines = createInterface({input: createReadStream(historyPath, "utf8"), crlfDelay: Infinity});
-        for await (const line of lines) {
-            if (!line.trim()) continue;
+        // Not `readline`: it also ends a line at U+2028 and U+2029, which Codex writes
+        // unescaped inside a record, so an intact history would look damaged.
+        const lines = new LineSplitter(line => {
+            if (!line.trim()) return;
             records += 1;
             let entry: unknown;
             try {
@@ -67,13 +68,15 @@ export async function readSavedPermissions(historyPath: string, threadId: string
                 malformedRecords += 1;
                 damaged = true;
                 latest = undefined;
-                continue;
+                return;
             }
             const policy = policyRecord(entry, threadId);
-            if (policy === undefined) continue;
+            if (policy === undefined) return;
             latest = policy.settings;
             if (policy.complete) damaged = false;
-        }
+        });
+        for await (const chunk of createReadStream(historyPath)) lines.push(chunk);
+        lines.end();
         if (damaged) throw unsupported();
         const result = latest === undefined ? {kind: "none" as const} : classifySavedPolicy(latest);
         logger.log("Saved permissions read completed", {
