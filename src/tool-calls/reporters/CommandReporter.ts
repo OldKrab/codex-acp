@@ -5,6 +5,7 @@ import type {
     CommandExecutionStatus,
     ThreadItem,
 } from "../../app-server/v2";
+import {commandDescription} from "./commandDescription";
 import {stripShellPrefix} from "../../CommandUtils";
 import {commandToolName} from "../../ToolCallName";
 import {textContent} from "../AcpToolCallRenderer";
@@ -208,14 +209,16 @@ function commandActionFacts(
             return {...common, kind: "search", title: searchTitle(action.query, action.path)};
         case "listFiles":
             return {...common, kind: "read", title: action.path ? `List files in '${action.path}'` : "List files"};
-        case "unknown":
+        case "unknown": {
+            const description = commandDescription(action.command);
             return {
                 ...common,
                 kind: "execute",
                 title: stripShellPrefix(action.command),
-                input: {command: action.command, cwd},
+                input: {command: action.command, cwd, ...(description ? {description} : {})},
                 terminal: {cwd},
             };
+        }
     }
 }
 
