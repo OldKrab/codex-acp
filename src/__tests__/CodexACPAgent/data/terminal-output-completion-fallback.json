@@ -17,7 +17,8 @@
         ],
         "rawInput": {
           "command": "git status --short",
-          "cwd": "/test/project"
+          "cwd": "/test/project",
+          "description": "Check Git status"
         },
         "_meta": {
           "terminal_info": {

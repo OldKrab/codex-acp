@@ -166,7 +166,7 @@ const MCP_COMMAND = {
  * Initialize also advertises account quota, text-only append system prompts, client-set titles, and session options.
  * It no longer advertises `sessionCapabilities.subagents`, which the subagent RFD does not define for an Agent.
  * It advertises the `sessionRead` extension in its `_meta`.
- * Only a command that equals the baseline `/mcp` command changes.
+ * The failed cat command now includes a display description alongside the shell input.
  */
 export function withFeatureChanges(messages: RecordedMessage[]): RecordedMessage[] {
     const baselineMcp = JSON.stringify(canonical(BASELINE_MCP_COMMAND));
@@ -193,6 +193,14 @@ export function withFeatureChanges(messages: RecordedMessage[]): RecordedMessage
             }
         }
         const update = sessionUpdate(message);
+        if (update?.["sessionUpdate"] === "tool_call" && update["kind"] === "execute") {
+            const input = update["rawInput"] as Json | undefined;
+            if (input?.["command"] === "cat missing.txt") {
+                return {...message, params: {...(message.params as Json), update: {
+                    ...update, rawInput: {...input, description: "Read missing.txt"},
+                }}};
+            }
+        }
         if (update === undefined || update["sessionUpdate"] !== "available_commands_update") return message;
         const commands = (update["availableCommands"] as unknown[]).map(command =>
             JSON.stringify(canonical(command)) === baselineMcp ? MCP_COMMAND : command);
